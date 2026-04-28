@@ -485,6 +485,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Calendar, CheckCircle, FileText, Clock, Scan, TrendingUp, User } from 'lucide-react';
+import { useNavigate } from "react-router-dom";
 
 const PRIMARY = "#E0A23A";
 
@@ -493,7 +494,11 @@ const EmployeeDashboard = () => {
   const [recentEntries, setRecentEntries] = useState([]);
   const [time, setTime] = useState("");
   const [user, setUser] = useState(null);
+  const navigate = useNavigate();
 
+
+
+  
   useEffect(() => {
     const loggedUser = JSON.parse(localStorage.getItem("user"));
     const attendance = JSON.parse(localStorage.getItem("attendance")) || [];
@@ -648,47 +653,97 @@ if (totalDeduction <= casualLeave) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
         {/* TABLE */}
-        <div className="lg:col-span-2 bg-[#16171B] rounded-3xl p-8 border border-white/5">
-          <h3 className="text-sm font-bold text-gray-400 flex items-center gap-2 mb-6">
-            <TrendingUp size={16} style={{ color: PRIMARY }} />
-            Recent Activity
-          </h3>
+      <div className="lg:col-span-2 bg-[#16171B] rounded-3xl p-8 border border-white/5 shadow-xl">
+  
+  {/* HEADER */}
+  <div className="flex items-center justify-between mb-6">
+    <h3 className="text-sm font-bold text-gray-400 flex items-center gap-2 uppercase tracking-widest">
+      <TrendingUp size={16} style={{ color: PRIMARY }} />
+      Recent Activity
+    </h3>
+    <span className="text-[10px] text-gray-600 font-mono">
+      Last {recentEntries.length} logs
+    </span>
+  </div>
 
-          <table className="w-full">
-            <thead>
-              <tr className="text-[10px] text-gray-500 uppercase border-b border-white/5">
-                <th className="pb-3">Date</th>
-                <th className="pb-3">In</th>
-                <th className="pb-3">Out</th>
-                <th className="pb-3 text-right">Status</th>
-              </tr>
-            </thead>
+  {/* TABLE */}
+  <div className="overflow-x-auto">
+    <table className="w-full min-w-[500px]">
+      
+      <thead>
+        <tr className="text-[10px] text-gray-500 uppercase tracking-widest border-b border-white/5 text-left">
+          <th className="pb-4 font-medium">Date</th>
+          <th className="pb-4 font-medium">In Time</th>
+          <th className="pb-4 font-medium">Out Time</th>
+          <th className="pb-4 font-medium text-right">Status</th>
+        </tr>
+      </thead>
 
-            <tbody>
-              {recentEntries.map((row, i) => (
-                <tr key={i} className="border-b border-white/5 text-sm">
-                  <td className="py-3">{row.date}</td>
-                  <td>{row.inTime}</td>
-                  <td>{row.outTime}</td>
-                  <td className="text-right">
-                    <span
-                      className="px-3 py-1 rounded-full text-[10px] font-bold border"
-                      style={{
-                        color: row.status === "PRESENT" ? "#10B981" : PRIMARY,
-                        borderColor: row.status === "PRESENT" ? "#10B98133" : "#E0A23A33",
-                        background: row.status === "PRESENT"
-                          ? "rgba(16,185,129,0.1)"
-                          : "rgba(224,162,58,0.1)"
-                      }}
-                    >
-                      {row.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <tbody className="divide-y divide-white/5">
+        {recentEntries.length > 0 ? (
+          recentEntries.map((row, i) => (
+            <tr
+              key={i}
+              className="hover:bg-white/[0.02] transition-all duration-200 group"
+            >
+              <td className="py-4 font-mono text-sm text-white">
+                {row.date}
+              </td>
+
+              <td className="py-4 text-sm text-gray-400 font-mono">
+                {row.inTime || "--"}
+              </td>
+
+              <td className="py-4 text-sm text-gray-400 font-mono">
+                {row.outTime || "--"}
+              </td>
+
+              <td className="py-4 text-right">
+                <span
+                  className="px-3 py-1 rounded-full text-[10px] font-bold border transition-all"
+                  style={{
+                    color:
+                      row.status === "PRESENT"
+                        ? "#10B981"
+                        : row.status === "LATE"
+                        ? PRIMARY
+                        : "#EF4444",
+
+                    borderColor:
+                      row.status === "PRESENT"
+                        ? "#10B98133"
+                        : row.status === "LATE"
+                        ? "#E0A23A33"
+                        : "#EF444433",
+
+                    background:
+                      row.status === "PRESENT"
+                        ? "rgba(16,185,129,0.1)"
+                        : row.status === "LATE"
+                        ? "rgba(224,162,58,0.1)"
+                        : "rgba(239,68,68,0.1)",
+                  }}
+                >
+                  {row.status}
+                </span>
+              </td>
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td
+              colSpan="4"
+              className="text-center py-12 text-gray-600 text-xs italic"
+            >
+              No attendance records found.
+            </td>
+          </tr>
+        )}
+      </tbody>
+
+    </table>
+  </div>
+</div>
 
         {/* QR CARD */}
         <div className="bg-[#16171B] rounded-3xl p-8 border border-white/5 text-center">
@@ -707,12 +762,13 @@ if (totalDeduction <= casualLeave) {
             Scan your QR to login/logout
           </p>
 
-          <button
-            className="w-full py-3 rounded-xl font-bold text-black transition"
-            style={{ backgroundColor: PRIMARY }}
-          >
-            Open Scanner
-          </button>
+         <button
+  onClick={() => navigate("/qr")}
+  className="w-full py-3 rounded-xl font-bold text-black transition hover:opacity-90 active:scale-95"
+  style={{ backgroundColor: PRIMARY }}
+>
+  Open Scanner
+</button>
         </div>
 
       </div>
